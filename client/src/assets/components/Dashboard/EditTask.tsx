@@ -1,9 +1,32 @@
+import {
+  useState,
+  type ChangeEvent,
+  type Dispatch,
+  type MouseEvent,
+  type SetStateAction,
+} from "react";
+import axios from "axios";
 import api from "../../../api";
-import React, { useState } from "react";
+import type {
+  ApiErrorResponse,
+  ApiSuccessResponse,
+  Task,
+  TaskFormValues,
+} from "../../../types";
 
-const EditTask = ({ taskData, setShowEditModal, setTaskTrigger }) => {
+interface EditTaskProps {
+  taskData: Task;
+  setShowEditModal: Dispatch<SetStateAction<boolean>>;
+  setTaskTrigger: Dispatch<SetStateAction<boolean>>;
+}
+
+const EditTask = ({
+  taskData,
+  setShowEditModal,
+  setTaskTrigger,
+}: EditTaskProps) => {
   // Values is an object that handles all input fields
-  const [Values, setValues] = useState({
+  const [Values, setValues] = useState<TaskFormValues>({
     title: taskData.title,
     description: taskData.description,
     priority: taskData.priority,
@@ -11,15 +34,17 @@ const EditTask = ({ taskData, setShowEditModal, setTaskTrigger }) => {
   });
 
   // universal input change function
-  const change = (e) => {
+  const change = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ): void => {
     const { name, value } = e.target;
     setValues({ ...Values, [name]: value });
   };
 
-  const editTask = async (e) => {
+  const editTask = async (e: MouseEvent<HTMLButtonElement>): Promise<void> => {
     e.preventDefault();
     try {
-      const res = await api.put(
+      const res = await api.put<ApiSuccessResponse>(
         `/editTask/${taskData.id}`,
         Values,
         { withCredentials: true },
@@ -29,23 +54,34 @@ const EditTask = ({ taskData, setShowEditModal, setTaskTrigger }) => {
       alert(res.data.success);
       setTaskTrigger((prev) => !prev);
       setShowEditModal(false);
-    } catch (error) {
-      alert(error.response?.data?.error || "An error occurred");
+    } catch (error: unknown) {
+      const errorMessage = axios.isAxiosError<ApiErrorResponse>(error)
+        ? error.response?.data?.error || "An error occurred"
+        : "An error occurred";
+      alert(errorMessage);
     }
   };
 
-  const deleteTask = async (e) => {
+  const deleteTask = async (
+    e: MouseEvent<HTMLButtonElement>,
+  ): Promise<void> => {
     e.preventDefault();
     try {
-      const res = await api.delete(`/deleteTask/${taskData.id}`, {
-        withCredentials: true,
-      });
+      const res = await api.delete<ApiSuccessResponse>(
+        `/deleteTask/${taskData.id}`,
+        {
+          withCredentials: true,
+        },
+      );
 
       alert(res.data.success);
       setTaskTrigger((prev) => !prev);
       setShowEditModal(false);
-    } catch (error) {
-      alert(error.response?.data?.error || "Failed to delete task");
+    } catch (error: unknown) {
+      const errorMessage = axios.isAxiosError<ApiErrorResponse>(error)
+        ? error.response?.data?.error || "Failed to delete task"
+        : "Failed to delete task";
+      alert(errorMessage);
     }
   };
 
@@ -124,9 +160,9 @@ const EditTask = ({ taskData, setShowEditModal, setTaskTrigger }) => {
           <button
             type="button"
             className="w-full border border-black py-2 hover:bg-zinc-100 transition-all duration-300 rounded"
-            onClick={(e) => {
+            onClick={(e: MouseEvent<HTMLButtonElement>) => {
               e.preventDefault();
-              window.sessionStorage.clear("editTaskId");
+              window.sessionStorage.removeItem("editTaskId");
               setShowEditModal(false);
             }}
           >

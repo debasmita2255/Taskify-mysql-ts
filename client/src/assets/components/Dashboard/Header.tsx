@@ -1,18 +1,27 @@
-import React from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { IoLogOutOutline } from "react-icons/io5";
-import api from "../../../api";
 import { useNavigate } from "react-router-dom";
+import api from "../../../api";
+import type { ApiSuccessResponse } from "../../../types";
 
-const Header = ({ setShowAddModal }) => {
+interface HeaderProps {
+  setShowAddModal: Dispatch<SetStateAction<boolean>>;
+}
+
+const Header = ({ setShowAddModal }: HeaderProps) => {
   const navigate = useNavigate();
 
-  const logout = async () => {
+  const logout = async (): Promise<void> => {
     try {
-      const res = await api.post("/logout", {}, { withCredentials: true });
+      const res = await api.post<ApiSuccessResponse>(
+        "/logout",
+        {},
+        { withCredentials: true },
+      );
       alert(res.data.success);
       localStorage.removeItem("userLoggedIn");
       navigate("/login");
-    } catch (error) {
+    } catch (error: unknown) {
       console.log(error);
       navigate("/login");
     }

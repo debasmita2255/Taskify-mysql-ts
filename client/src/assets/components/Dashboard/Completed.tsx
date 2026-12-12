@@ -1,7 +1,11 @@
-import React from "react";
 import TaskCard from "./TaskCard";
+import type { TaskColumnProps } from "../../../types";
 
-const Completed = ({ setShowEditModal, setEditTaskData, tasks }) => {
+const Completed = ({
+  setShowEditModal,
+  setEditTaskData,
+  tasks,
+}: TaskColumnProps) => {
   return (
     <div className="flex flex-col gap-2">
       {tasks &&

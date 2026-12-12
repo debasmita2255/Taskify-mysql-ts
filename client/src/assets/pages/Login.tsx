@@ -1,30 +1,39 @@
-import React, { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../api";
+import type {
+  ApiErrorResponse,
+  ApiSuccessResponse,
+  LoginFormValues,
+} from "../../types";
 
 const Login = () => {
   const navigate = useNavigate();
-  const [Values, setValues] = useState({
+  const [Values, setValues] = useState<LoginFormValues>({
     email: "",
     password: "",
   });
 
   // utility functions
-  const change = (e) => {
+  const change = (e: ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = e.target;
     setValues({ ...Values, [name]: value });
   };
-  const login = async (e) => {
+
+  const login = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     try {
-      const res = await api.post("/login", Values, {
+      const res = await api.post<ApiSuccessResponse>("/login", Values, {
         withCredentials: true,
       });
       localStorage.setItem("userLoggedIn", "yes");
       alert(res.data.success);
       navigate("/dashboard");
-    } catch (error) {
-      const errorMessage = error.response?.data?.error || "Network/CORS Error";
+    } catch (error: unknown) {
+      const errorMessage = axios.isAxiosError<ApiErrorResponse>(error)
+        ? error.response?.data?.error || "Network/CORS Error"
+        : "Network/CORS Error";
       alert(`Error: ${errorMessage}`);
     }
   };

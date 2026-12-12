@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import {
   Route,
   Routes,
@@ -12,10 +12,10 @@ import Dashboard from "./assets/pages/Dashboard";
 
 const App = () => {
   const navigate = useNavigate();
-  const location = useLocation(); //Get the current URL path
+  const location = useLocation(); // Get the current URL path
 
   useEffect(() => {
-    const isLoggedIn = localStorage.getItem("userLoggedIn");
+    const isLoggedIn: string | null = localStorage.getItem("userLoggedIn");
     if (isLoggedIn) {
       if (
         location.pathname === "/" ||

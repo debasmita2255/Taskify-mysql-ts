@@ -1,9 +1,26 @@
+import {
+  useState,
+  type ChangeEvent,
+  type Dispatch,
+  type MouseEvent,
+  type SetStateAction,
+} from "react";
+import axios from "axios";
 import api from "../../../api";
-import React, { useState } from "react";
+import type {
+  ApiErrorResponse,
+  ApiSuccessResponse,
+  TaskFormValues,
+} from "../../../types";
 
-const AddTask = ({ setShowAddModal, setTaskTrigger }) => {
+interface AddTaskProps {
+  setShowAddModal: Dispatch<SetStateAction<boolean>>;
+  setTaskTrigger: Dispatch<SetStateAction<boolean>>;
+}
+
+const AddTask = ({ setShowAddModal, setTaskTrigger }: AddTaskProps) => {
   // Values is an object that handles all input fields
-  const [Values, setValues] = useState({
+  const [Values, setValues] = useState<TaskFormValues>({
     title: "",
     description: "",
     priority: "low",
@@ -11,15 +28,17 @@ const AddTask = ({ setShowAddModal, setTaskTrigger }) => {
   });
 
   // universal input change function
-  const change = (e) => {
+  const change = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ): void => {
     const { name, value } = e.target;
     setValues({ ...Values, [name]: value });
   };
 
-  const addTask = async (e) => {
+  const addTask = async (e: MouseEvent<HTMLButtonElement>): Promise<void> => {
     e.preventDefault();
     try {
-      const res = await api.post(
+      const res = await api.post<ApiSuccessResponse>(
         "/addTask",
         Values,
         { withCredentials: true },
@@ -36,8 +55,11 @@ const AddTask = ({ setShowAddModal, setTaskTrigger }) => {
       });
 
       setTaskTrigger((prev) => !prev);
-    } catch (error) {
-      alert(error.response?.data?.error || "An error occurred");
+    } catch (error: unknown) {
+      const errorMessage = axios.isAxiosError<ApiErrorResponse>(error)
+        ? error.response?.data?.error || "An error occurred"
+        : "An error occurred";
+      alert(errorMessage);
     }
   };
 

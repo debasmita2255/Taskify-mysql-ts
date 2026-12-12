@@ -1,28 +1,38 @@
-import React, { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../api";
+import type {
+  ApiErrorResponse,
+  ApiSuccessResponse,
+  RegisterFormValues,
+} from "../../types";
 
 const Register = () => {
   const navigate = useNavigate();
-  const [Values, setValues] = useState({
+  const [Values, setValues] = useState<RegisterFormValues>({
     username: "",
     email: "",
     password: "",
   });
 
   // utility functions
-  const change = (e) => {
+  const change = (e: ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = e.target;
     setValues({ ...Values, [name]: value });
   };
-  const register = async (e) => {
+
+  const register = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     try {
-      const res = await api.post("/register", Values);
+      const res = await api.post<ApiSuccessResponse>("/register", Values);
       alert(res.data.success);
       navigate("/login");
-    } catch (error) {
-      alert(`Error: ${error.response.data.error}`);
+    } catch (error: unknown) {
+      const errorMessage = axios.isAxiosError<ApiErrorResponse>(error)
+        ? error.response?.data?.error || "An error occurred"
+        : "An error occurred";
+      alert(`Error: ${errorMessage}`);
     }
   };
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "../components/Dashboard/Header";
 import AddTask from "../components/Dashboard/AddTask";
 import StackTitle from "../components/Dashboard/StackTitle";
@@ -7,22 +7,23 @@ import InProgress from "../components/Dashboard/InProgress";
 import Completed from "../components/Dashboard/Completed";
 import EditTask from "../components/Dashboard/EditTask";
 import api from "../../api";
+import type { GroupedTasks, Task, UserDetailsResponse } from "../../types";
 
 const Dashboard = () => {
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [Tasks, setTasks] = useState();
-  const [taskTrigger, setTaskTrigger] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [editTaskData, setEditTaskData] = useState();
+  const [showAddModal, setShowAddModal] = useState<boolean>(false);
+  const [Tasks, setTasks] = useState<GroupedTasks | undefined>(undefined);
+  const [taskTrigger, setTaskTrigger] = useState<boolean>(false);
+  const [showEditModal, setShowEditModal] = useState<boolean>(false);
+  const [editTaskData, setEditTaskData] = useState<Task | undefined>(undefined);
 
   useEffect(() => {
-    const fetchUserDetails = async () => {
+    const fetchUserDetails = async (): Promise<void> => {
       try {
-        const res = await api.get("/userDetails", {
+        const res = await api.get<UserDetailsResponse>("/userDetails", {
           withCredentials: true,
         });
         setTasks(res.data.tasks);
-      } catch (error) {
+      } catch (error: unknown) {
         console.log(`Error in pages/Dashboard: ${error}`);
       }
     };
@@ -36,7 +37,7 @@ const Dashboard = () => {
       </div>
 
       <div className="px-12 py-4 flex gap-12 bg-zinc-100 min-h-[89vh] max-h-auto">
-        <div className="w-1/3">
+        <div className="w-1/3 min-w-0">
           <StackTitle title={"Yet To Start"} />
           <div className="pt-2">
             {Tasks && (
@@ -48,7 +49,7 @@ const Dashboard = () => {
             )}
           </div>
         </div>
-        <div className="w-1/3">
+        <div className="w-1/3 min-w-0">
           <StackTitle title={"In Progress"} />
           <div className="pt-2">
             {Tasks && (
@@ -60,7 +61,7 @@ const Dashboard = () => {
             )}
           </div>
         </div>
-        <div className="w-1/3">
+        <div className="w-1/3 min-w-0">
           <StackTitle title={"Completed"} />
           <div className="pt-2">
             {Tasks && (
@@ -86,7 +87,7 @@ const Dashboard = () => {
         </>
       )}
 
-      {showEditModal && (
+      {showEditModal && editTaskData && (
         <>
           <div className="w-full h-screen fixed top-0 left-0 bg-slate-700 opacity-85 z-40"></div>
           <div className="w-full h-screen fixed top-0 left-0 flex items-center justify-center z-50">
