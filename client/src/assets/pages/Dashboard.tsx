@@ -36,8 +36,8 @@ const Dashboard = () => {
         <Header setShowAddModal={setShowAddModal} />
       </div>
 
-      <div className="px-12 py-4 flex gap-12 bg-zinc-100 min-h-[89vh] max-h-auto">
-        <div className="w-1/3 min-w-0">
+      <div className="px-4 md:px-12 py-4 flex flex-col md:flex-row gap-6 md:gap-12 bg-zinc-100 min-h-[89vh]">
+        <div className="w-full md:w-1/3 min-w-0">
           <StackTitle title={"Yet To Start"} />
           <div className="pt-2">
             {Tasks && (
@@ -49,7 +49,7 @@ const Dashboard = () => {
             )}
           </div>
         </div>
-        <div className="w-1/3 min-w-0">
+        <div className="w-full md:w-1/3 min-w-0">
           <StackTitle title={"In Progress"} />
           <div className="pt-2">
             {Tasks && (
@@ -61,7 +61,7 @@ const Dashboard = () => {
             )}
           </div>
         </div>
-        <div className="w-1/3 min-w-0">
+        <div className="w-full md:w-1/3 min-w-0">
           <StackTitle title={"Completed"} />
           <div className="pt-2">
             {Tasks && (
@@ -78,7 +78,7 @@ const Dashboard = () => {
       {showAddModal && (
         <>
           <div className="w-full h-screen fixed top-0 left-0 bg-slate-700 opacity-85 z-40"></div>
-          <div className="w-full h-screen fixed top-0 left-0 flex items-center justify-center z-50">
+          <div className="w-full h-screen fixed top-0 left-0 flex p-4 overflow-y-auto z-50">
             <AddTask
               setShowAddModal={setShowAddModal}
               setTaskTrigger={setTaskTrigger}
@@ -90,7 +90,7 @@ const Dashboard = () => {
       {showEditModal && editTaskData && (
         <>
           <div className="w-full h-screen fixed top-0 left-0 bg-slate-700 opacity-85 z-40"></div>
-          <div className="w-full h-screen fixed top-0 left-0 flex items-center justify-center z-50">
+          <div className="w-full h-screen fixed top-0 left-0 flex p-4 overflow-y-auto z-50">
             <EditTask
               taskData={editTaskData}
               setShowEditModal={setShowEditModal}

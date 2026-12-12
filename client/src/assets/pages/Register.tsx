@@ -37,8 +37,8 @@ const Register = () => {
   };
 
   return (
-    <div className="flex h-screen flex-col items-center justify-center">
-      <div className="w-[60vw] md:w-[50vw] lg:w-[30vw]">
+    <div className="flex min-h-screen flex-col items-center justify-center px-4">
+      <div className="w-[90vw] sm:w-[70vw] md:w-[50vw] lg:w-[30vw]">
         <h1 className="text-3xl font-bold text-center mb-1 text-blue-800">
           Taskify
         </h1>
@@ -46,11 +46,12 @@ const Register = () => {
           Register with Taskify
         </h3>
 
-        <div className="w-[60vw] md:w-[50vw] lg:w-[30vw] mt-4">
+        <div className="w-full mt-4">
           <form className="flex flex-col gap-4" onSubmit={register}>
             <input
               type="text"
               required
+              maxLength={100}
               placeholder="username"
               className="border rounded px-4 py-1 border-slate-400 w-full outline-none"
               name="username"
@@ -61,6 +62,7 @@ const Register = () => {
             <input
               type="email"
               required
+              maxLength={255}
               placeholder="email"
               className="border rounded px-4 py-1 border-slate-400 w-full outline-none"
               name="email"
@@ -85,7 +87,13 @@ const Register = () => {
               Register
             </button>
             <p className="text-center font-semibold text-gray-800">
-              Already have an account? <Link to="/login">Login</Link>
+              Already have an account?{" "}
+              <Link
+                to="/login"
+                className="text-blue-800 underline hover:text-blue-700"
+              >
+                Login
+              </Link>
             </p>
           </form>
         </div>

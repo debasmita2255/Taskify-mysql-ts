@@ -86,7 +86,7 @@ const EditTask = ({
   };
 
   return (
-    <div className="bg-white rounded px-4 py-4 w-[40%]">
+    <div className="m-auto bg-white rounded px-4 py-4 w-[90%] md:w-[60%] lg:w-[40%]">
       <h1 className="text-center font-semibold text-xl">Edit Task</h1>
       <hr className="mb-4 mt-2" />
       <form className="flex flex-col gap-4">
@@ -95,16 +95,19 @@ const EditTask = ({
           className="border px-2 py-1 rounded border-zinc-300 outline-none"
           placeholder="Title"
           name="title"
+          maxLength={255}
           value={Values.title}
           onChange={change}
         />
 
-        <div className="flex items-center justify gap-4">
+        <div className="flex items-center gap-4">
           <div className="w-full">
-            <h3 className="mb-2">Select Priority</h3>
+            <label htmlFor="edit-task-priority" className="block mb-2">
+              Select Priority
+            </label>
             <select
               name="priority"
-              id=""
+              id="edit-task-priority"
               className="border px-2 py-1 rounded border-zinc-300 outline-none w-full"
               value={Values.priority}
               onChange={change}
@@ -116,10 +119,12 @@ const EditTask = ({
           </div>
 
           <div className="w-full">
-            <h3 className="mb-2">Select Status</h3>
+            <label htmlFor="edit-task-status" className="block mb-2">
+              Select Status
+            </label>
             <select
               name="status"
-              id=""
+              id="edit-task-status"
               className="border px-2 py-1 rounded border-zinc-300 outline-none w-full"
               value={Values.status}
               onChange={change}
@@ -133,14 +138,14 @@ const EditTask = ({
 
         <textarea
           name="description"
-          id=""
+          id="edit-task-description"
           placeholder="Description"
-          className="border px-1 py-1 rounded border-zinc-300 outline-none h-[25vh]"
+          className="border px-2 py-1 rounded border-zinc-300 outline-none h-[25vh]"
           value={Values.description}
           onChange={change}
         ></textarea>
 
-        <div className="flex items-center justify gap-4">
+        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
           <button
             type="submit"
             className="w-full bg-blue-800 py-2 hover:bg-blue-700 transition-all duration-300 text-white rounded"
