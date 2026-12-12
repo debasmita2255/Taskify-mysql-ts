@@ -9,6 +9,8 @@ require("./connection/conn");
 const userApis = require("./controllers/user");
 const taskApis = require("./controllers/task");
 
+app.set("trust proxy", 1); //required behind Render's reverse proxy
+
 // cors helps get the permission for the frontend to talk to backend
 app.use(
   cors({
