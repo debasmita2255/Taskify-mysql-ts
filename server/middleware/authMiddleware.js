@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/user");
+const pool = require("../connection/conn");
 
 const authMiddleware = async (req, res, next) => {
   const token = req.cookies.taskifyUserToken;
@@ -11,11 +11,16 @@ const authMiddleware = async (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    const user = await User.findById(decoded.id);
+    const [rows] = await pool.execute(
+      "SELECT id, username, email FROM users WHERE id = ? LIMIT 1",
+      [decoded.id],
+    );
+    const user = rows[0];
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+
     req.user = user;
     next();
   } catch (error) {

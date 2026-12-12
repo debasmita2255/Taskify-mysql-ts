@@ -1,4 +1,4 @@
-const User = require("../models/user");
+const pool = require("../connection/conn");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
@@ -19,17 +19,24 @@ const register = async (req, res) => {
         .json({ error: "Password should be at least 4 characters!" });
     }
 
-    const checkUser = await User.findOne({ $or: [{ email }, { username }] }); // check if database mei matching credential already exist krta hai
-    if (checkUser) {
+    const [existingUsers] = await pool.execute(
+      "SELECT id FROM users WHERE email = ? OR username = ? LIMIT 1",
+      [email, username],
+    );
+
+    if (existingUsers.length > 0) {
       return res
         .status(400)
         .json({ error: "Username or email already exists!" });
-    } else {
-      const hashPass = await bcrypt.hash(password, 10); // 10 is the salt
-      const newUser = new User({ username, email, password: hashPass });
-      await newUser.save();
-      return res.status(200).json({ success: "Registration successful!" });
     }
+
+    const hashPass = await bcrypt.hash(password, 10);
+    await pool.execute(
+      "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
+      [username, email, hashPass],
+    );
+
+    return res.status(200).json({ success: "Registration successful!" });
   } catch (error) {
     console.log("Registration Error:", error);
     return res.status(500).json({ error: "Internal server error!" });
@@ -42,36 +49,41 @@ const login = async (req, res) => {
     if (!email || !password) {
       return res.status(400).json({ error: "All fields are required!" });
     }
-    const checkUser = await User.findOne({ email }); // check if email matches one in the database
+
+    const [users] = await pool.execute(
+      "SELECT id, email, password FROM users WHERE email = ? LIMIT 1",
+      [email],
+    );
+    const checkUser = users[0];
 
     if (!checkUser) {
       return res.status(400).json({ error: "Invalid Credentials!" });
     }
 
-    const isMatch = await bcrypt.compare(password, checkUser.password); // wait till you compare the login password with the password stored in the database
-    if (isMatch) {
-      const token = jwt.sign(
-        { id: checkUser._id, email: checkUser.email },
-        process.env.JWT_SECRET,
-        { expiresIn: "30d" },
-      );
-
-      const isProduction = process.env.NODE_ENV === "production";
-
-      res.cookie("taskifyUserToken", token, {
-        httpOnly: true,
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-        secure: isProduction,
-        sameSite: isProduction ? "None" : "Lax",
-      });
-
-      return res.status(200).json({ success: "Logged in successfully!" });
-    } else {
+    const isMatch = await bcrypt.compare(password, checkUser.password);
+    if (!isMatch) {
       return res.status(400).json({ error: "Invalid Credentials!" });
     }
+
+    const token = jwt.sign(
+      { id: checkUser.id, email: checkUser.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "30d" },
+    );
+
+    const isProduction = process.env.NODE_ENV === "production";
+
+    res.cookie("taskifyUserToken", token, {
+      httpOnly: true,
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      secure: isProduction,
+      sameSite: isProduction ? "None" : "Lax",
+    });
+
+    return res.status(200).json({ success: "Logged in successfully!" });
   } catch (error) {
     console.log("Login Error:", error);
-    return res.status(400).json({ error: "Internal server error!" });
+    return res.status(500).json({ error: "Internal server error!" });
   }
 };
 
@@ -98,30 +110,25 @@ const logout = async (req, res) => {
 const getUserDetails = async (req, res) => {
   try {
     const { user } = req;
-    const getDetails = await User.findById(user._id)
-      .populate("tasks")
-      .select("-password"); // dont include password in the data that is sent from backend to frontend
+    const [allTasks] = await pool.execute(
+      "SELECT id, user_id, title, description, priority, status, created_at, updated_at FROM tasks WHERE user_id = ? ORDER BY created_at DESC",
+      [user.id],
+    );
 
-    if (getDetails) {
-      const allTasks = getDetails.tasks;
+    const yetToStart = [];
+    const inProgress = [];
+    const completed = [];
 
-      let yetToStart = [];
-      let inProgress = [];
-      let completed = [];
+    allTasks.forEach((item) => {
+      if (item.status === "yetToStart") yetToStart.push(item);
+      else if (item.status === "inProgress") inProgress.push(item);
+      else completed.push(item);
+    });
 
-      allTasks.forEach((item) => {
-        if (item.status === "yetToStart") yetToStart.push(item);
-        else if (item.status === "inProgress") inProgress.push(item);
-        else completed.push(item);
-      });
-
-      return res.status(200).json({
-        success: "success",
-        tasks: { yetToStart, inProgress, completed }, // the tasks are passed in form of object of arrays
-      });
-    } else {
-      return res.status(404).json({ error: "User not found" });
-    }
+    return res.status(200).json({
+      success: "success",
+      tasks: { yetToStart, inProgress, completed },
+    });
   } catch (error) {
     console.log(`Error in services/user: ${error}`);
     return res.status(500).json({ error: "Internal server error!" });

@@ -20,7 +20,7 @@ const EditTask = ({ taskData, setShowEditModal, setTaskTrigger }) => {
     e.preventDefault();
     try {
       const res = await api.put(
-        `/editTask/${taskData._id}`,
+        `/editTask/${taskData.id}`,
         Values,
         { withCredentials: true },
         // ensures that the user's secret authentication cookie is sent along with the task, so the backend knows who is adding the task.
@@ -37,7 +37,7 @@ const EditTask = ({ taskData, setShowEditModal, setTaskTrigger }) => {
   const deleteTask = async (e) => {
     e.preventDefault();
     try {
-      const res = await api.delete(`/deleteTask/${taskData._id}`, {
+      const res = await api.delete(`/deleteTask/${taskData.id}`, {
         withCredentials: true,
       });
 
